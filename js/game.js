@@ -1,26 +1,27 @@
-import { PROMPTS } from './prompts';
+(function () {
+const PROMPTS = window.DALIS_PROMPTS;
 
-export const QUESTIONS_PER_DIVE = 7;
-export const SECONDS_PER_QUESTION = 20;
-export const METERS_PER_POINT = 10;
+const QUESTIONS_PER_DIVE = 7;
+const SECONDS_PER_QUESTION = 20;
+const METERS_PER_POINT = 10;
 
 // Nadirlik katmanları: 0 = en yaygın, 5 = en nadir.
-export const TIERS = [
-  { name: 'Sığlık', points: 10, color: '#7DD3FC', emoji: '🟦' },
-  { name: 'Mercan Resifi', points: 25, color: '#34D399', emoji: '🟩' },
-  { name: 'Açık Deniz', points: 40, color: '#FBBF24', emoji: '🟨' },
-  { name: 'Alacakaranlık', points: 60, color: '#FB923C', emoji: '🟧' },
-  { name: 'Gece Bölgesi', points: 80, color: '#F472B6', emoji: '🟪' },
-  { name: 'Dipsiz Çukur', points: 100, color: '#E879F9', emoji: '💎' },
+const TIERS = [
+  { name: 'Sığlık', points: 10, color: '#BFF3EC', emoji: '🫧' },
+  { name: 'Mercan resifi', points: 25, color: '#FF9E80', emoji: '🪸' },
+  { name: 'Açık deniz', points: 40, color: '#4FD1E8', emoji: '🐟' },
+  { name: 'Alacakaranlık', points: 60, color: '#8FA8FF', emoji: '🪼' },
+  { name: 'Gece bölgesi', points: 80, color: '#C08BFF', emoji: '🦑' },
+  { name: 'Dipsiz çukur', points: 100, color: '#FFC94A', emoji: '💎' },
 ];
-export const MISS = { name: 'Iska', points: 0, color: '#94A3B8', emoji: '⬛' };
+const MISS = { name: 'Iska', points: 0, color: '#7E93A6', emoji: '⬛' };
 
-export const MAX_DEPTH = QUESTIONS_PER_DIVE * TIERS[5].points * METERS_PER_POINT;
+const MAX_DEPTH = QUESTIONS_PER_DIVE * TIERS[5].points * METERS_PER_POINT;
 
 // Oyunun ilk günü: Dalış #1.
 const EPOCH = Date.UTC(2026, 11, 1);
 
-export function normalize(text) {
+function normalize(text) {
   return text
     .toLocaleLowerCase('tr')
     .replace(/ç/g, 'c')
@@ -69,7 +70,7 @@ function answerIndex(promptId) {
 }
 
 // Cevabı değerlendirir: { tier: 0-5 | -1, label, points, meters }.
-export function judge(promptId, input) {
+function judge(promptId, input) {
   const key = normalize(input || '');
   if (!key) return miss();
   const entries = answerIndex(promptId);
@@ -93,21 +94,21 @@ function miss() {
 }
 
 // Bir sorunun en nadir birkaç cevabı (sonuç ekranında ipucu olarak gösterilir).
-export function rareExamples(promptId, count = 3) {
+function rareExamples(promptId, count = 3) {
   const top = PROMPTS[promptId].t[5].split(',').map((s) => s.split('/')[0].trim());
   return top.slice(0, count);
 }
 
-export function tierInfo(tier) {
+function tierInfo(tier) {
   return tier < 0 ? MISS : TIERS[tier];
 }
 
-export function dayNumber(date = new Date()) {
+function dayNumber(date = new Date()) {
   const local = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
   return Math.floor((local - EPOCH) / 86400000) + 1;
 }
 
-export function todayKey(date = new Date()) {
+function todayKey(date = new Date()) {
   const m = String(date.getMonth() + 1).padStart(2, '0');
   const d = String(date.getDate()).padStart(2, '0');
   return `${date.getFullYear()}-${m}-${d}`;
@@ -134,16 +135,16 @@ function pick(rand) {
 }
 
 // Günün soruları: aynı gün herkese aynı 7 soru.
-export function dailyPromptIds(day = dayNumber()) {
+function dailyPromptIds(day = dayNumber()) {
   return pick(mulberry32(day * 7919 + 17));
 }
 
 // Serbest dalış: rastgele 7 soru.
-export function randomPromptIds() {
+function randomPromptIds() {
   return pick(mulberry32(Math.floor(Math.random() * 2 ** 31)));
 }
 
-export function zoneForDepth(meters) {
+function zoneForDepth(meters) {
   if (meters < 200) return 'Güneşli Bölge';
   if (meters < 1000) return 'Alacakaranlık Bölgesi';
   if (meters < 4000) return 'Gece Yarısı Bölgesi';
@@ -151,8 +152,15 @@ export function zoneForDepth(meters) {
   return 'Hadal Çukuru';
 }
 
-export function shareText({ day, results, depth, practice }) {
+function shareText({ day, results, depth, practice }) {
   const squares = results.map((r) => tierInfo(r.tier).emoji).join('');
   const title = practice ? 'Derin Dalış · Serbest Dalış' : `Derin Dalış #${day}`;
   return `${title}\n🌊 ${depth.toLocaleString('tr-TR')} m · ${zoneForDepth(depth)}\n${squares}`;
 }
+
+window.Dalis = {
+  PROMPTS, QUESTIONS_PER_DIVE, SECONDS_PER_QUESTION, METERS_PER_POINT, TIERS, MISS, MAX_DEPTH,
+  normalize, judge, rareExamples, tierInfo, dayNumber, todayKey, dailyPromptIds, randomPromptIds,
+  zoneForDepth, shareText,
+};
+})();

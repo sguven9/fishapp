@@ -2,7 +2,7 @@
 // Her soru için `t` dizisi 6 nadirlik katmanı içerir: 0 = en yaygın cevaplar, 5 = en nadir cevaplar.
 // Katman içindeki cevaplar virgülle ayrılır; aynı cevabın farklı yazımları "/" ile ayrılır.
 
-export const PROMPTS = [
+window.DALIS_PROMPTS = [
   {
     q: 'Bir meyve söyle',
     t: [

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Derin Dalış</title>
+  <meta name="description" content="Günlük bilgi oyunu: herkesin aklına gelen cevap seni sığlıkta bırakır, kimsenin düşünmediği cevap dibe indirir." />
+  <meta name="theme-color" content="#2BA9C7" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230B3B5C'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23FFC94A'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Su sütunu: derinlik arttıkça yukarı kayar -->
+  <div class="sea" aria-hidden="true">
+    <div class="sea-column" id="seaColumn">
+      <div class="rays"></div>
+      <svg class="life life-school" style="top:6%" viewBox="0 0 220 80"><g fill="#BFF3EC" opacity=".55"><path d="M10 40q14-10 28 0q-14 10-28 0zm28 0l8-6v12z"/><path d="M60 22q14-10 28 0q-14 10-28 0zm28 0l8-6v12z"/><path d="M62 58q14-10 28 0q-14 10-28 0zm28 0l8-6v12z"/><path d="M110 38q14-10 28 0q-14 10-28 0zm28 0l8-6v12z"/><path d="M150 18q14-10 28 0q-14 10-28 0zm28 0l8-6v12z"/><path d="M156 60q14-10 28 0q-14 10-28 0zm28 0l8-6v12z"/></g></svg>
+      <svg class="life life-turtle" style="top:14%" viewBox="0 0 120 70"><g fill="#0F5E7A" opacity=".55"><ellipse cx="60" cy="36" rx="34" ry="20"/><circle cx="100" cy="32" r="9"/><path d="M40 20l-22-14 10 18zM44 52l-24 14 14-18zM80 20l14-16-2 18zM78 52l16 14-14-6z"/></g></svg>
+      <svg class="life life-jelly" style="top:30%" viewBox="0 0 80 130"><g fill="none" stroke="#9FE7FF" stroke-width="2" opacity=".5"><path d="M8 44a32 32 0 0 1 64 0q-8 6-16 0q-8 6-16 0q-8 6-16 0q-8 6-16 0z" fill="#9FE7FF" fill-opacity=".18"/><path d="M20 48q-6 20 2 40t-2 40M34 48q6 22-2 42t4 36M48 48q-6 22 2 42t-2 34M62 48q4 20-4 40"/></g></svg>
+      <svg class="life life-jelly small" style="top:38%" viewBox="0 0 80 130"><g fill="none" stroke="#C7B8FF" stroke-width="2" opacity=".45"><path d="M8 44a32 32 0 0 1 64 0q-8 6-16 0q-8 6-16 0q-8 6-16 0q-8 6-16 0z" fill="#C7B8FF" fill-opacity=".16"/><path d="M20 48q-6 20 2 40t-2 40M34 48q6 22-2 42t4 36M48 48q-6 22 2 42t-2 34M62 48q4 20-4 40"/></g></svg>
+      <svg class="life life-squid" style="top:52%" viewBox="0 0 200 70"><g fill="#123E5A" opacity=".8"><path d="M190 35q-30-26-90-14l-40 4 40 10 40 10q30 10 50-10z"/><path d="M60 26q-30-6-58-2q28 8 58 6zM60 34q-30 4-56 12q30-2 56-8zM60 30q-26 0-50-6q24 10 50 8z"/></g></svg>
+      <svg class="life life-angler" style="top:68%" viewBox="0 0 160 110"><g><path d="M40 20q-20-26 4-20" stroke="#2A6F8A" stroke-width="2" fill="none"/><circle cx="46" cy="2" r="5" fill="#FFE08A"><animate attributeName="opacity" values="1;.4;1" dur="2.4s" repeatCount="indefinite"/></circle><circle cx="46" cy="2" r="16" fill="#FFE08A" opacity=".18"/><path d="M20 60q10-44 70-40q50 4 60 40q-10 34-60 38q-60 2-70-38z" fill="#0A2638"/><path d="M24 64q16 6 30 0l-4 10-4-8-4 10-4-8-4 8-4-8z" fill="#7CC6D8" opacity=".6"/><circle cx="52" cy="46" r="5" fill="#7CC6D8" opacity=".7"/><path d="M150 60l10-18v36z" fill="#0A2638"/></g></svg>
+      <svg class="life life-vents" style="top:93%" viewBox="0 0 300 120"><g fill="#0C2B3E"><path d="M0 120q40-40 80-20t70-10 80 10 70-20v40z"/><path d="M110 120V60h14v60zM170 120V40h12v80zM140 120V74h10v46z"/></g><g fill="#FF8F6B" opacity=".7"><circle cx="117" cy="58" r="6"/><circle cx="176" cy="38" r="6"/><circle cx="145" cy="72" r="5"/></g></svg>
+    </div>
+    <canvas id="snow"></canvas>
+  </div>
+
+  <!-- Derinlik cetveli ve batiskaf -->
+  <aside class="gauge" aria-label="Derinlik göstergesi">
+    <div class="gauge-scale" id="gaugeScale"></div>
+    <div class="sub" id="sub">
+      <svg viewBox="0 0 64 40" aria-hidden="true">
+        <path class="beam" d="M10 26 L-60 70 L-60 -4 Z" />
+        <rect x="18" y="2" width="12" height="9" rx="3" fill="#E9B23A" />
+        <ellipse cx="34" cy="22" rx="26" ry="15" fill="#FFC94A" />
+        <circle cx="27" cy="21" r="7.5" fill="#0B3B5C" stroke="#FFF1C2" stroke-width="2.5" />
+        <circle cx="25" cy="19" r="2" fill="#9FE7FF" />
+        <circle cx="10" cy="26" r="3.2" fill="#FFF7D6" />
+        <path d="M58 16l6-5v22l-6-5z" fill="#E9B23A" />
+      </svg>
+      <span class="sub-depth" id="subDepth">0 m</span>
+    </div>
+  </aside>
+
+  <main class="stage" id="stage">
+    <!-- Başlangıç -->
+    <section class="screen" id="screenHome">
+      <h1 class="wordmark" aria-label="Derin Dalış">
+        <span>Derin</span>
+        <span>Dalış</span>
+      </h1>
+      <p class="lede">Herkesin aklına gelen cevap seni sığlıkta bırakır. Kimsenin düşünmediği cevap dibe indirir.</p>
+
+      <div class="dive-meta" id="homeMeta"></div>
+
+      <div class="actions" id="homeActions">
+        <button class="btn btn-lamp" id="startDaily">Bugünün dalışına başla</button>
+        <button class="btn btn-glass" id="startFree">Serbest dalış</button>
+      </div>
+
+      <details class="rules">
+        <summary>Nasıl oynanır?</summary>
+        <p>Her gün herkese aynı 7 soru gelir. Her biri için 20 saniyen ve tek cevap hakkın var. Doğru cevap ne kadar az bilinirse o kadar derine inersin. Yanlış ya da boş cevap seni olduğun yerde bırakır.</p>
+        <ol class="tier-list" id="tierList"></ol>
+        <p class="small">Tam isabet yedi kez en nadir cevabı bulmak demek: 7.000 metre.</p>
+      </details>
+    </section>
+
+    <!-- Soru -->
+    <section class="screen" id="screenGame" hidden>
+      <header class="game-head">
+        <button class="text-btn" id="quit" aria-label="Dalışı bırak">Bırak</button>
+        <ol class="pips" id="pips" aria-label="İlerleme"></ol>
+        <span class="q-count" id="qCount"></span>
+      </header>
+
+      <div class="question">
+        <h2 class="prompt" id="prompt"></h2>
+        <div class="timer" role="timer" aria-live="off">
+          <div class="timer-fill" id="timerFill"></div>
+          <span class="timer-text" id="timerText">20</span>
+        </div>
+
+        <form class="answer" id="answerForm" autocomplete="off">
+          <label class="sr-only" for="answer">Cevabın</label>
+          <input id="answer" name="answer" type="text" maxlength="40" placeholder="Cevabını yaz" autocapitalize="off" spellcheck="false" />
+          <button class="btn btn-lamp" type="submit" id="dive">Dal</button>
+        </form>
+
+        <div class="verdict" id="verdict" hidden aria-live="polite">
+          <p class="verdict-tier" id="verdictTier"></p>
+          <p class="verdict-meters" id="verdictMeters"></p>
+          <p class="verdict-answer" id="verdictAnswer"></p>
+          <button class="btn btn-glass" id="next">Devam</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sonuç -->
+    <section class="screen" id="screenResult" hidden>
+      <p class="result-label" id="resultLabel"></p>
+      <p class="result-depth"><span id="resultDepth">0</span><small> m</small></p>
+      <p class="result-zone" id="resultZone"></p>
+      <p class="result-strip" id="resultStrip" aria-label="Cevap katmanları"></p>
+
+      <div class="actions">
+        <button class="btn btn-lamp" id="share">Sonucu paylaş</button>
+        <button class="btn btn-glass" id="home">Yüzeye çık</button>
+      </div>
+      <p class="toast" id="toast" role="status" hidden></p>
+
+      <h3 class="log-title">Dalış kaydı</h3>
+      <ol class="log" id="log"></ol>
+    </section>
+  </main>
+
+  <script src="js/prompts.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
