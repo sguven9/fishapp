@@ -238,3 +238,50 @@ button, input { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
 }
+
+/* ---------- Geri sayım, arşiv ---------- */
+.countdown { margin: 18px 0 0; color: var(--text-soft); }
+.countdown b { color: var(--foam); font-variant-numeric: tabular-nums; font-weight: 800; }
+
+.archive { margin-top: 14px; color: var(--text-soft); }
+.archive summary { cursor: pointer; color: var(--text); font-weight: 600; width: max-content; }
+.archive .small, .small { font-size: 15px; }
+.archive-grid { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.archive-day {
+  width: 100%; cursor: pointer; text-align: left;
+  display: grid; gap: 0; padding: 10px 12px; border-radius: 14px;
+  background: rgba(4, 18, 31, .45); border: 1px solid var(--glass-line);
+}
+.archive-day:hover { border-color: var(--lamp); }
+.archive-day b { font-size: 17px; font-variant-numeric: tabular-nums; }
+.archive-day span { font-size: 13px; color: var(--text-soft); }
+.archive-day em { font-style: normal; font-size: 13px; font-weight: 800; color: var(--foam); margin-top: 4px; }
+.archive-day.done em { color: var(--lamp); }
+
+/* ---------- Dalış kaydı grafiği ---------- */
+.chart { margin: 26px 0 0; }
+.chart figcaption { font-weight: 800; font-size: 20px; letter-spacing: -.02em; margin-bottom: 8px; }
+.chart figcaption span { font-weight: 400; font-size: 14px; color: var(--text-soft); margin-left: 10px; letter-spacing: 0; }
+.chart svg { width: 100%; height: auto; display: block; background: linear-gradient(180deg, rgba(43,169,199,.18), rgba(4,18,31,.6)); border-radius: 20px; border: 1px solid rgba(191,243,236,.16); }
+.chart .grid { stroke: rgba(191, 243, 236, .14); stroke-dasharray: 3 6; }
+.chart .axis { fill: var(--text-soft); font: 600 13px var(--font); }
+.chart .wave { fill: none; stroke: rgba(191, 243, 236, .55); stroke-width: 2; }
+.chart .line { stroke-width: 2; opacity: .7; }
+.chart .miss { fill: none; stroke: #7E93A6; stroke-width: 2; stroke-dasharray: 4 4; }
+.chart .mark { font-size: 18px; }
+
+.actions-row { flex-direction: row; }
+.actions-row .btn { flex: 1; }
+
+/* ---------- Seyir defteri ---------- */
+.logbook { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0 0; }
+.logbook div { background: rgba(4, 18, 31, .45); border: 1px solid rgba(191, 243, 236, .16); border-radius: 16px; padding: 12px 14px; }
+.logbook dt { color: var(--text-soft); font-size: 14px; }
+.logbook dd { margin: 0; font-weight: 800; font-size: 20px; font-variant-numeric: tabular-nums; }
+.tier-list-wide { margin-top: 10px; }
+.btn-home { margin-top: 32px; }
+
+@media (max-width: 480px) {
+  .actions-row { flex-direction: column; }
+  .logbook { grid-template-columns: repeat(2, 1fr); }
+}

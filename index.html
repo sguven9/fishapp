@@ -61,11 +61,19 @@
         <button class="btn btn-glass" id="startFree">Serbest dalış</button>
       </div>
 
+      <p class="countdown" id="homeCountdown" hidden></p>
+
       <details class="rules">
         <summary>Nasıl oynanır?</summary>
         <p>Her gün herkese aynı 7 soru gelir. Her biri için 20 saniyen ve tek cevap hakkın var. Doğru cevap ne kadar az bilinirse o kadar derine inersin. Yanlış ya da boş cevap seni olduğun yerde bırakır.</p>
         <ol class="tier-list" id="tierList"></ol>
-        <p class="small">Tam isabet yedi kez en nadir cevabı bulmak demek: 7.000 metre.</p>
+        <p class="small">Listede olmayan cevap için ikinci hak yok: “Böyle bir şey yok” der ve o soru 0 metre sayılır. Tam isabet yedi kez en nadir cevabı bulmak demek: 7.000 metre.</p>
+      </details>
+
+      <details class="archive" id="archive">
+        <summary>Geçmiş dalışlar</summary>
+        <p class="small">Kaçırdığın günlerin sorularını oyna. Arşiv dalışları seriyi etkilemez.</p>
+        <ol class="archive-grid" id="archiveGrid"></ol>
       </details>
     </section>
 
@@ -106,18 +114,34 @@
       <p class="result-zone" id="resultZone"></p>
       <p class="result-strip" id="resultStrip" aria-label="Cevap katmanları"></p>
 
-      <div class="actions">
+      <figure class="chart">
+        <figcaption>Dalış kaydı <span>Derindeki işaret, nadir cevap</span></figcaption>
+        <svg id="chart" viewBox="0 0 700 330" role="img" aria-label="Her sorudaki derinlik"></svg>
+      </figure>
+
+      <div class="actions actions-row">
         <button class="btn btn-lamp" id="share">Sonucu paylaş</button>
-        <button class="btn btn-glass" id="home">Yüzeye çık</button>
+        <button class="btn btn-glass" id="again">Serbest dalışa geç</button>
       </div>
       <p class="toast" id="toast" role="status" hidden></p>
 
-      <h3 class="log-title">Dalış kaydı</h3>
+      <h3 class="log-title">Cevapların</h3>
       <ol class="log" id="log"></ol>
+
+      <h3 class="log-title">Seyir defteri</h3>
+      <dl class="logbook" id="logbook"></dl>
+      <p class="countdown" id="resultCountdown"></p>
+
+      <h3 class="log-title">Derinlik katmanları</h3>
+      <ol class="tier-list tier-list-wide" id="tierList2"></ol>
+
+      <button class="btn btn-glass btn-home" id="home">Yüzeye çık</button>
     </section>
   </main>
 
   <script src="js/prompts.js"></script>
+  <script src="js/prompts2.js"></script>
+  <script src="js/prompts3.js"></script>
   <script src="js/game.js"></script>
   <script src="js/app.js"></script>
 </body>

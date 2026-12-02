@@ -19,7 +19,7 @@ const MISS = { name: 'Iska', points: 0, color: '#7E93A6', emoji: '⬛' };
 const MAX_DEPTH = QUESTIONS_PER_DIVE * TIERS[5].points * METERS_PER_POINT;
 
 // Oyunun ilk günü: Dalış #1.
-const EPOCH = Date.UTC(2026, 11, 1);
+const EPOCH = Date.UTC(2026, 10, 1);
 
 function normalize(text) {
   return text
@@ -93,10 +93,14 @@ function miss() {
   return { tier: -1, label: null, points: 0, meters: 0 };
 }
 
-// Bir sorunun en nadir birkaç cevabı (sonuç ekranında ipucu olarak gösterilir).
+// Bir sorunun en nadir birkaç cevabı (sonuç ekranında örnek olarak gösterilir).
 function rareExamples(promptId, count = 3) {
-  const top = PROMPTS[promptId].t[5].split(',').map((s) => s.split('/')[0].trim());
-  return top.slice(0, count);
+  const tiers = PROMPTS[promptId].t;
+  for (let i = tiers.length - 1; i >= 0; i--) {
+    const list = tiers[i].split(',').map((s) => s.split('/')[0].trim()).filter(Boolean);
+    if (list.length) return list.slice(0, count);
+  }
+  return [];
 }
 
 function tierInfo(tier) {
@@ -134,9 +138,23 @@ function pick(rand) {
   return ids.slice(0, QUESTIONS_PER_DIVE);
 }
 
-// Günün soruları: aynı gün herkese aynı 7 soru.
+// Günün soruları: aynı gün herkese aynı 7 soru. Bir tur boyunca hiçbir soru tekrar etmez.
 function dailyPromptIds(day = dayNumber()) {
-  return pick(mulberry32(day * 7919 + 17));
+  const perCycle = Math.floor(PROMPTS.length / QUESTIONS_PER_DIVE);
+  const cycle = Math.floor((day - 1) / perCycle);
+  const slot = (((day - 1) % perCycle) + perCycle) % perCycle;
+  const ids = PROMPTS.map((_, i) => i);
+  const rand = mulberry32(cycle * 7919 + 17);
+  for (let i = ids.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+  }
+  return ids.slice(slot * QUESTIONS_PER_DIVE, slot * QUESTIONS_PER_DIVE + QUESTIONS_PER_DIVE);
+}
+
+function dateForDay(day) {
+  const d = new Date(EPOCH + (day - 1) * 86400000);
+  return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
 }
 
 // Serbest dalış: rastgele 7 soru.
@@ -152,15 +170,15 @@ function zoneForDepth(meters) {
   return 'Hadal Çukuru';
 }
 
-function shareText({ day, results, depth, practice }) {
+function shareText({ day, results, depth, mode }) {
   const squares = results.map((r) => tierInfo(r.tier).emoji).join('');
-  const title = practice ? 'Derin Dalış · Serbest Dalış' : `Derin Dalış #${day}`;
+  const title = mode === 'free' ? 'Derin Dalış, serbest dalış' : `Derin Dalış #${day}`;
   return `${title}\n🌊 ${depth.toLocaleString('tr-TR')} m · ${zoneForDepth(depth)}\n${squares}`;
 }
 
 window.Dalis = {
   PROMPTS, QUESTIONS_PER_DIVE, SECONDS_PER_QUESTION, METERS_PER_POINT, TIERS, MISS, MAX_DEPTH,
   normalize, judge, rareExamples, tierInfo, dayNumber, todayKey, dailyPromptIds, randomPromptIds,
-  zoneForDepth, shareText,
+  zoneForDepth, shareText, dateForDay,
 };
 })();
