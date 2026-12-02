@@ -1,0 +1,347 @@
+// Soru bankası.
+// Her soru için `t` dizisi 6 nadirlik katmanı içerir: 0 = en yaygın cevaplar, 5 = en nadir cevaplar.
+// Katman içindeki cevaplar virgülle ayrılır; aynı cevabın farklı yazımları "/" ile ayrılır.
+
+export const PROMPTS = [
+  {
+    q: 'Bir meyve söyle',
+    t: [
+      'elma, muz, portakal, çilek',
+      'armut, karpuz, kiraz, üzüm, mandalina',
+      'şeftali, kayısı, erik, kavun, ananas, nar, incir, limon',
+      'ayva, vişne, kivi, mango, dut, böğürtlen, ahududu/frambuaz, greyfurt, avokado',
+      'trabzon hurması/cennet hurması, hurma, yaban mersini, papaya, hindistan cevizi, muşmula, alıç',
+      'liçi, ejder meyvesi/pitaya, guava, kumkuat, rambutan, durian, carambola/yıldız meyvesi, mürver, kızılcık, frenk üzümü, physalis/altın çilek, maracuja/çarkıfelek',
+    ],
+  },
+  {
+    q: 'Türkiye\'de bir il söyle',
+    t: [
+      'istanbul, ankara, izmir',
+      'antalya, bursa, trabzon, adana, konya',
+      'eskişehir, samsun, gaziantep, mersin, kayseri, diyarbakır, erzurum, muğla, rize',
+      'van, malatya, sivas, denizli, sakarya, kocaeli/izmit, aydın, manisa, hatay, çanakkale, edirne, şanlıurfa/urfa, mardin, balıkesir, tekirdağ',
+      'ordu, giresun, artvin, kars, ağrı, elazığ, tokat, amasya, çorum, zonguldak, bolu, düzce, kütahya, afyonkarahisar/afyon, ısparta, burdur, nevşehir, aksaray, niğde, kırşehir, yozgat, karaman, kahramanmaraş/maraş, adıyaman, batman, siirt, muş, bitlis, hakkari, şırnak, osmaniye, kırıkkale, uşak, yalova, kastamonu, sinop, çankırı, karabük, bilecik, erzincan, kilis, kırklareli',
+      'bayburt, gümüşhane, tunceli, bingöl, ardahan, iğdır, bartın',
+    ],
+  },
+  {
+    q: 'Güneş sisteminde bir gezegen söyle',
+    t: [
+      'mars, dünya',
+      'jüpiter, satürn',
+      'venüs',
+      'merkür',
+      'uranüs',
+      'neptün',
+    ],
+  },
+  {
+    q: 'Bir renk söyle',
+    t: [
+      'kırmızı, mavi, yeşil, sarı, siyah',
+      'beyaz, mor, pembe, turuncu',
+      'kahverengi, gri, lacivert, turkuaz',
+      'bordo, bej, lila, eflatun, altın, gümüş, krem',
+      'haki, fuşya, mürdüm, somon, hardal, zümrüt, şarap, vişne çürüğü',
+      'magenta, camgöbeği/cyan, indigo, çivit, okra, sepya, lavanta, nane yeşili, mercan, zeytin yeşili, şampanya, antrasit, petrol mavisi, kobalt, amber, bronz, bakır',
+    ],
+  },
+  {
+    q: 'Bir Avrupa başkenti söyle',
+    t: [
+      'paris, londra, berlin, roma',
+      'madrid, amsterdam, atina, viyana',
+      'lizbon, brüksel, prag, moskova, kopenhag, stockholm/stokholm',
+      'oslo, budapeşte, varşova, dublin, helsinki, bern, kiev/kyiv',
+      'bükreş, sofya, belgrad, zagreb, saraybosna, üsküp, tiran, lefkoşa, ljubljana, bratislava, reykjavik',
+      'vilnius, riga, tallinn, kişinev, minsk, podgoritsa, valletta, lüksemburg, monako, vaduz, andorra la vella, san marino, vatikan, priştine',
+    ],
+  },
+  {
+    q: 'Bir memeli hayvan söyle',
+    t: [
+      'kedi, köpek, aslan, fil',
+      'at, inek, kaplan, ayı, maymun, tavşan',
+      'zürafa, kurt, tilki, koyun, keçi, fare, sincap, yunus, balina, zebra',
+      'deve, kanguru, panda, su aygırı/hipopotam, gergedan, yarasa, kirpi, geyik, domuz, eşek, leopar, çita, goril',
+      'şempanze, orangutan, koala, porsuk, kunduz, susamuru, fok, mors, lama, alpaka, bizon, sırtlan, jaguar, puma, vaşak, gelincik, köstebek, hamster, kokarca',
+      'okapi, tapir, aardvark/yerdomuzu, pangolin, armadillo, tembel hayvan, lemur, ornitorenk, ekidna, vombat, dugong, deniz ayısı, narval, manatee/deniz ineği, karakulak, kınkaju, fosa, oryx, gnu, impala, saiga',
+    ],
+  },
+  {
+    q: 'Bir sebze söyle',
+    t: [
+      'domates, patates, salatalık, havuç',
+      'soğan, biber, patlıcan, kabak',
+      'ıspanak, fasulye, marul, lahana, brokoli, sarımsak',
+      'karnabahar, pırasa, bezelye, bamya, turp, mısır, kereviz, enginar',
+      'pancar, roka, maydanoz, semizotu, brüksel lahanası, kuşkonmaz, mantar, bakla, şalgam',
+      'yer elması, karalahana, pazı, şevketi bostan, radika, hindiba, rezene, kale/kara lahana, alabaş, tatlı patates, okra, kuzukulağı, ebegümeci, labada',
+    ],
+  },
+  {
+    q: 'Bir müzik aleti söyle',
+    t: [
+      'gitar, piyano, keman, davul',
+      'bağlama/saz, flüt, ney, ud',
+      'kanun, klarnet, trompet, saksafon, akordeon, bateri',
+      'çello/viyolonsel, kontrbas, arp, org, mandolin, darbuka, zurna, kemençe, def',
+      'obua, fagot, trombon, korno, tuba, ksilofon, banjo, ukulele, mızıka, tambur, kaval, tulum, cümbüş',
+      'sitar, theremin, didgeridoo, gayda, çelesta, klavsen, marimba, vibrafon, kalimba, santur, rebap, balaban, mey, çeng, kudüm, bendir, hang',
+    ],
+  },
+  {
+    q: 'Periyodik tablodan bir element söyle',
+    t: [
+      'oksijen, hidrojen, karbon, demir',
+      'altın, gümüş, azot/nitrojen, helyum',
+      'bakır, sodyum, kalsiyum, klor, alüminyum, kurşun, cıva',
+      'potasyum, magnezyum, çinko, kükürt, fosfor, uranyum, neon, silisyum, kalay, flor, iyot',
+      'lityum, nikel, krom, platin, titanyum, argon, bor, kobalt, manganez, tungsten/volfram, radon, plütonyum',
+      'berilyum, galyum, germanyum, selenyum, rubidyum, stronsiyum, zirkonyum, niyobyum, molibden, paladyum, kadmiyum, indiyum, antimon, tellür, ksenon, sezyum, baryum, lantan, seryum, iridyum, osmiyum, bizmut, polonyum, astatin, fransiyum, radyum, toryum, kripton, skandiyum, vanadyum, arsenik, brom, hafniyum, tantal, renyum, talyum, oganesson, einsteinyum, kuryum',
+    ],
+  },
+  {
+    q: 'Afrika\'da bir ülke söyle',
+    t: [
+      'mısır, nijerya, güney afrika',
+      'fas, kenya, cezayir, tunus, etiyopya',
+      'libya, sudan, somali, gana, senegal, kamerun',
+      'tanzanya, uganda, zimbabve, angola, madagaskar, fildişi sahili, mali, kongo, ruanda',
+      'mozambik, zambiya, namibya, botsvana, nijer, çad, moritanya, gine, burkina faso, benin, togo, liberya, sierra leone, gabon, eritre, cibuti, güney sudan, malavi',
+      'lesoto, esvatini/svaziland, komorlar, seyşeller, mauritius, yeşil burun adaları/cabo verde, gambiya, gine-bissau, ekvator ginesi, sao tome ve principe, burundi, orta afrika cumhuriyeti',
+    ],
+  },
+  {
+    q: 'Bir deniz canlısı söyle',
+    t: [
+      'köpek balığı, yunus, balina',
+      'ahtapot, denizyıldızı/deniz yıldızı, yengeç, istakoz',
+      'kalamar, denizanası/deniz anası, karides, ton balığı, deniz kaplumbağası',
+      'midye, istiridye, mercan, deniz atı/denizatı, vatoz, palamut, hamsi, levrek, çipura, fok',
+      'mürekkep balığı, deniz kestanesi, orfoz, kılıç balığı, balon balığı, müren, lüfer, barbunya, kalkan, sardalya, istavrit, mors, orka/katil balina',
+      'krill, plankton, nautilus, narval, beluga, mantis karidesi, fener balığı, deniz hıyarı, deniz şakayığı/anemon, dugong, mola mola/aybalığı, kadırga balığı, sübye, deniz salyangozu, sünger, sifonofor, okyanus güneş balığı, deniz tavşanı',
+    ],
+  },
+  {
+    q: 'Bir Türk yemeği söyle',
+    t: [
+      'kebap, döner, mantı, lahmacun',
+      'pide, köfte, karnıyarık, sarma, dolma, menemen',
+      'iskender, imam bayıldı, kuru fasulye, pilav, mercimek çorbası, börek, hünkar beğendi',
+      'ali nazik, içli köfte, çiğ köfte, tantuni, hamsili pilav, kumpir, gözleme, etli ekmek, testi kebabı, kokoreç, mıhlama/kuymak',
+      'tas kebabı, orman kebabı, beyti, keşkek, perde pilavı, çılbır, arabaşı, tarhana, ezogelin, yayla çorbası, kısır, cağ kebabı, bumbar, analı kızlı',
+      'kuzu tandır, hingel, keledoş, kavurma, sac kavurma, papara, sakızlı muhallebi, oruk, kaburga dolması, içli tava, ekşili köfte, mumbar, şiveydiz, kelle paça, düğün çorbası, tirit, cevizli erişte, kömbe, haşhaşlı çörek',
+    ],
+  },
+  {
+    q: 'Bir spor dalı söyle',
+    t: [
+      'futbol, basketbol, voleybol',
+      'tenis, yüzme, boks, güreş',
+      'hentbol, masa tenisi, atletizm, golf, okçuluk, bisiklet',
+      'beyzbol, kriket, eskrim, judo, karate, tekvando, jimnastik, kayak, dalış, binicilik, satranç',
+      'rugby, buz hokeyi, su topu, badminton, halter, kürek, yelken, sörf, curling, triatlon, bilardo, dart',
+      'squash, lakros, polo, cirit, kabaddi, sepak takraw, korfbol, biatlon, kızak, skeleton, bobsled, oryantiring, hurling, frizbi, pentatlon',
+    ],
+  },
+  {
+    q: 'Bir meslek söyle',
+    t: [
+      'doktor, öğretmen, mühendis, polis',
+      'avukat, hemşire, aşçı, pilot',
+      'asker, itfaiyeci, mimar, hakim, şoför, garson, berber',
+      'eczacı, diş hekimi, veteriner, muhasebeci, gazeteci, çiftçi, marangoz, elektrikçi, tesisatçı, kasap, fırıncı, terzi',
+      'astronot, arkeolog, savcı, psikolog, fizyoterapist, kuyumcu, çilingir, cankurtaran, kaptan, diplomat, kütüphaneci',
+      'saatçi, kalaycı, nalbant, semerci, bakırcı, çömlekçi, sommelier, pandomimci, taksidermist, kartograf, sigortacı, aktüer, arıcı, ciltçi, hattat, kunduracı, ebru sanatçısı',
+    ],
+  },
+  {
+    q: 'Bir kuş söyle',
+    t: [
+      'kartal, güvercin, serçe',
+      'karga, papağan, martı, tavuk',
+      'baykuş, leylek, penguen, kumru, kanarya, ördek, kaz, hindi',
+      'şahin, atmaca, flamingo, tavus kuşu, kırlangıç, saka, bülbül, devekuşu, keklik, bıldırcın, akbaba',
+      'pelikan, kuğu, turna, ibibik, ağaçkakan, sinekkuşu, kızılgerdan, sığırcık, saksağan, çaylak, doğan, balıkçıl, karabatak',
+      'kivi, emu, kazuar, albatros, tukan, ibis, kakadu, puhu, yalıçapkını, arıkuşu, çulluk, toygar, ispinoz, florya, ötleğen, dodo, kondor, kelaynak, toy kuşu, sürmeli',
+    ],
+  },
+  {
+    q: 'Bir ağaç söyle',
+    t: [
+      'çam, meşe, elma ağacı',
+      'çınar, kavak, söğüt, zeytin',
+      'ceviz, kestane, ladin, köknar, akasya, palmiye',
+      'servi, sedir, ıhlamur, kayın, gürgen, dişbudak, akçaağaç, okaliptüs',
+      'huş, ardıç, defne, porsuk, sığla, karaağaç, kızılağaç, erguvan, manolya, mazı',
+      'baobab, sekoya, ginkgo, sandal ağacı, abanoz, maun, tik, keçiboynuzu, menengiç, kokulu sumak, melengiç, dut ağacı, kocayemiş, sakız ağacı, mangrov',
+    ],
+  },
+  {
+    q: 'Bir çiçek söyle',
+    t: [
+      'gül, lale, papatya',
+      'menekşe, karanfil, orkide',
+      'ayçiçeği, zambak, nergis, sümbül, gelincik',
+      'leylak, yasemin, manolya, kasımpatı, begonvil, lavanta, ortanca, açelya',
+      'şebboy, nilüfer, frezya, glayöl, sardunya, kamelya, zakkum, fesleğen, kardelen, süsen',
+      'şakayık, gardenya, dalya/yıldız çiçeği, kala, anemon, ranunculus/düğün çiçeği, lisianthus, sıklamen, çiğdem, ters lale, ağlayan gelin, unutmabeni, hüsnüyusuf, saksağan çiçeği, ebegümeci, aster, petunya, zinya',
+    ],
+  },
+  {
+    q: 'Bir dil söyle',
+    t: [
+      'türkçe, ingilizce',
+      'almanca, fransızca, ispanyolca, arapça',
+      'rusça, italyanca, çince, japonca',
+      'korece, farsça, portekizce, yunanca, kürtçe, latince, hollandaca',
+      'lehçe, macarca, ermenice, gürcüce, ibranice, hintçe, azerice, kazakça, özbekçe, bulgarca, boşnakça, arnavutça',
+      'svahili, fince, estonca, baskça, galce, katalanca, tagalogca, vietnamca, tayca, endonezce, esperanto, sanskritçe, zazaca, lazca, çerkezce, abhazca, uygurca, tamilce, bengalce, urduca, amharca, yorubaca, izlandaca',
+    ],
+  },
+  {
+    q: 'Mutfakta bulunan bir eşya söyle',
+    t: [
+      'tencere, tava, bıçak, kaşık, çatal',
+      'tabak, bardak, buzdolabı, fırın, ocak',
+      'çaydanlık, kepçe, rende, kesme tahtası, mikser, blender, süzgeç',
+      'oklava, cezve, kevgir, spatula, bulaşık makinesi, mikrodalga, termos, tost makinesi',
+      'havan, düdüklü tencere, kahve makinesi, kek kalıbı, merdane, sıkacak, huni, maşa, ölçü kabı',
+      'mandolin, sarımsak ezici, tirbuşon, terazi, airfryer, yoğurt makinesi, kavanoz, simit tavası, sac, güveç, tuzluk, baharatlık, mutfak makası, kiler',
+    ],
+  },
+  {
+    q: 'İnsan vücudunda bir organ söyle',
+    t: [
+      'kalp, beyin, akciğer',
+      'karaciğer, böbrek, mide',
+      'bağırsak, deri, göz, dalak',
+      'pankreas, safra kesesi, mesane/idrar kesesi, tiroid, yemek borusu',
+      'apandis, rahim, yumurtalık, prostat, timus, böbreküstü bezi, gırtlak, nefes borusu/soluk borusu',
+      'hipofiz, epifiz, hipotalamus, onikiparmak bağırsağı, kalın bağırsak, ince bağırsak, beyincik, omurilik, diyafram, bademcik, dil',
+    ],
+  },
+  {
+    q: 'Bir para birimi söyle',
+    t: [
+      'dolar, euro/avro, türk lirası/lira',
+      'sterlin, yen',
+      'ruble, frank, yuan',
+      'rupi, riyal, dinar, won, real, peso',
+      'manat, tenge, kron, zloti, forint, leu, lev, şekel, dirhem',
+      'rand, baht, ringgit, rupiah, naira, kwacha, som, somoni, lari, dram, hryvnia/grivna, kuna, drahmi, mark, lireta, peseta, bitcoin',
+    ],
+  },
+  {
+    q: 'Bir deniz veya okyanus söyle',
+    t: [
+      'karadeniz, akdeniz, ege',
+      'marmara, pasifik/büyük okyanus, atlantik',
+      'hint okyanusu, kızıldeniz',
+      'hazar denizi, adriyatik, baltık denizi, kuzey denizi, arktik/kuzey buz denizi',
+      'karayip denizi, ölü deniz, aral gölü, azak denizi, iyon denizi, tiren denizi, güney okyanusu',
+      'sargasso denizi, bering denizi, tasman denizi, mercan denizi, beyaz deniz, barents denizi, weddell denizi, ross denizi, sarı deniz, japon denizi, arap denizi, andaman denizi, ligurya denizi, okhotsk denizi',
+    ],
+  },
+  {
+    q: 'Bir burç söyle',
+    t: [
+      'koç, aslan, akrep',
+      'boğa, ikizler, terazi',
+      'yengeç, başak, kova',
+      'balık',
+      'oğlak',
+      'yay',
+    ],
+  },
+  {
+    q: 'Bir tatlı söyle',
+    t: [
+      'baklava, sütlaç, künefe',
+      'kazandibi, tavuk göğsü, revani, lokum, aşure, helva',
+      'trileçe, profiterol, tiramisu, cheesecake, sufle, puding, kadayıf, lokma, tulumba',
+      'şekerpare, kemalpaşa, güllaç, irmik helvası, muhallebi, keşkül, cevizli sucuk, pişmaniye, ayva tatlısı, kabak tatlısı',
+      'höşmerim, kalburabastı, hanımgöbeği, dilber dudağı, makaron, ekler, brownie, waffle, dondurma, krep, magnolia',
+      'zerde, paluze, laz böreği, katmer, peynir helvası, tahinli pide, saray sarması, cezerye, macun şekeri, haytalı, mafiş, panna cotta, crème brûlée/krem brule, pavlova, mochi',
+    ],
+  },
+  {
+    q: 'Bir otomobil markası söyle',
+    t: [
+      'bmw, mercedes, toyota, renault',
+      'fiat, ford, volkswagen, audi, honda',
+      'hyundai, opel, peugeot, tesla, togg, ferrari, porsche',
+      'kia, nissan, citroen, skoda, dacia, volvo, mazda, lamborghini, seat',
+      'chevrolet, jeep, mitsubishi, subaru, suzuki, land rover, jaguar, mini, alfa romeo, maserati, bentley, rolls royce, lexus, byd',
+      'bugatti, mclaren, aston martin, lancia, saab, lada, tofaş, anadol, cupra, koenigsegg, pagani, lotus, chery, geely, genesis, infiniti, cadillac, dodge, smart, ssangyong',
+    ],
+  },
+  {
+    q: 'Bir Süper Lig takımı söyle (tarihindeki herhangi biri)',
+    t: [
+      'galatasaray, fenerbahçe, beşiktaş',
+      'trabzonspor',
+      'başakşehir, bursaspor, sivasspor, kayserispor, konyaspor',
+      'antalyaspor, alanyaspor, göztepe, samsunspor, kasımpaşa, gaziantep fk, rizespor, ankaragücü, hatayspor',
+      'eskişehirspor, gençlerbirliği, kocaelispor, denizlispor, malatyaspor, adana demirspor, karagümrük, altay, sakaryaspor, ankaraspor, manisaspor, eyüpspor, bodrumspor',
+      'boluspor, zonguldakspor, orduspor, vanspor, adanaspor, mersin idmanyurdu, karşıyaka, diyarbakırspor, sarıyer, zeytinburnu, istanbulspor, giresunspor, elazığspor, kardemir karabükspor, akhisarspor, erzurumspor, kahramanmaraşspor, petrol ofisi, siirt jetpa',
+    ],
+  },
+  {
+    q: 'Bir Asya ülkesi söyle',
+    t: [
+      'çin, japonya, hindistan',
+      'güney kore/kore, türkiye, rusya',
+      'iran, pakistan, endonezya, tayland, azerbaycan, suudi arabistan',
+      'vietnam, irak, afganistan, kazakistan, özbekistan, filipinler, malezya, singapur, israil, suriye',
+      'kırgızistan, türkmenistan, tacikistan, moğolistan, nepal, bangladeş, sri lanka, kuzey kore, katar, ürdün, lübnan, kuveyt, gürcistan, ermenistan, yemen, umman, birleşik arap emirlikleri/bae',
+      'butan, laos, kamboçya, myanmar, brunei, maldivler, doğu timor, bahreyn, tayvan, filistin',
+    ],
+  },
+  {
+    q: 'Bir şehirde bulunan bina türü söyle',
+    t: [
+      'okul, hastane, cami',
+      'ev, apartman, market, banka',
+      'kütüphane, müze, sinema, stadyum, otel, alışveriş merkezi/avm',
+      'karakol, belediye, postane, tiyatro, eczane, fırın, gökdelen, kilise',
+      'adliye, itfaiye, hamam, kervansaray, opera binası, hapishane/cezaevi, rasathane, kale, saat kulesi',
+      'bedesten, han, külliye, medrese, tekke, sinagog, gasilhane, imaret, sebil, şadırvan, darphane, tersane, mezbaha, kreş, huzurevi, planetaryum',
+    ],
+  },
+  {
+    q: 'Bir böcek söyle',
+    t: [
+      'arı, sinek, karınca',
+      'kelebek, sivrisinek, hamamböceği',
+      'uğurböceği/uğur böceği, çekirge, ağustosböceği/ağustos böceği, örümcek',
+      'yusufçuk, ateşböceği, güve, bit, pire, tahtakurusu, akrep, kırkayak',
+      'peygamberdevesi/peygamber devesi, gergedan böceği, bokböceği/bok böceği, ipekböceği, cırcırböceği, çıyan, termit, tırtıl',
+      'kınkanatlı, geyik böceği, su kaygısı, karıncaaslanı, mayıssineği, çalıçekirgesi, kızıl karınca, tsetse sineği, sığır sineği, ağaç biti, kene, tespihböceği, gümüşçün, at sineği',
+    ],
+  },
+  {
+    q: 'Türkiye\'de bir dağ söyle',
+    t: [
+      'ağrı dağı, uludağ, erciyes',
+      'palandöken, kaçkar, nemrut',
+      'toroslar, süphan, ilgaz, kazdağları/kaz dağı',
+      'hasan dağı, munzur, cudi, spil, aladağlar, bolkar, köroğlu dağları, cilo',
+      'sandras, honaz, murat dağı, karacadağ, beydağları, bozdağ, ida, mercan dağları, akdağ',
+      'tendürek, karadağ, tahtalı dağı, babadağ, istranca/yıldız dağları, sarıkamış, zigana, dumlu dağı, sultan dağları, binboğa, kop dağı, kızıldağ, geyik dağları',
+    ],
+  },
+  {
+    q: 'Bir Türk şair veya yazar söyle',
+    t: [
+      'nazım hikmet, orhan pamuk, yaşar kemal',
+      'cemal süreya, orhan veli, sabahattin ali, sait faik',
+      'ahmet hamdi tanpınar, attila ilhan, aziz nesin, oğuz atay, reşat nuri güntekin, halide edib adıvar, necip fazıl kısakürek, mehmet akif ersoy',
+      'yunus emre, mevlana, ziya gökalp, tevfik fikret, namık kemal, yahya kemal beyatlı, ömer seyfettin, elif şafak, peyami safa, ahmet ümit, can yücel',
+      'ahmet arif, ece ayhan, edip cansever, turgut uyar, sezai karakoç, ilhan berk, refik halit karay, halit ziya uşaklıgil, kemal tahir, orhan kemal, tomris uyar, leyla erbil, sevgi soysal, adalet ağaoğlu, latife tekin, füruzan, nazan bekiroğlu',
+      'karacaoğlan, pir sultan abdal, fuzuli, baki, nedim, şeyh galip, nef\'i, aşık veysel, behçet necatigil, asaf halet çelebi, cahit sıtkı tarancı, ahmet muhip dıranas, ahmet haşim, sabahattin eyüboğlu, bilge karasu, vüs\'at o. bener, yusuf atılgan, ferit edgü',
+    ],
+  },
+];
