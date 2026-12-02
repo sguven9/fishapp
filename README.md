@@ -1,29 +1,29 @@
-# Derin Dalış
+# Fathom
 
-Nadir cevapların kazandırdığı günlük bilgi oyunu. Düz HTML, CSS ve JavaScript ile yazıldı; derleme ya da kurulum gerekmez.
+A daily trivia dive where rare answers win. Plain HTML, CSS and JavaScript: no build step, no install.
 
-- 114 soruluk bankadan her gün herkese aynı 7 soru gelir ("Bir meyve söyle", "Afrika'da bir ülke söyle" gibi). Bir tur bitene kadar hiçbir soru tekrar etmez.
-- Her soru için 20 saniye ve tek cevap hakkı var. Listede olmayan cevap "Böyle bir şey yok" der ve 0 metre sayılır.
-- Doğru cevap ne kadar az bilinirse o kadar derine inilir: Sığlık 100 m, Dipsiz çukur 1.000 m. En derin dalış 7.000 m.
-- Seri ve rekor tarayıcıda saklanır. Sonuç emoji şeridi olarak paylaşılabilir.
-- Sonuç ekranında dalış kaydı grafiği, seyir defteri (seri, oynanan, ortalama, en iyi) ve sonraki dalışa geri sayım var.
-- Geçmiş dalışlar arşivden oynanabilir; serbest dalış modunda rastgele sorularla sınırsız oynanır.
+- Everyone gets the same 7 prompts each day ("Name a fruit", "Name a country in Africa"), drawn from a bank of 122. No prompt repeats within a cycle.
+- 20 seconds and one answer per prompt. No second tries: an answer that doesn't count gets "That's not a thing" and 0 m.
+- The rarer your correct answer, the deeper you sink: Shallows 100 m up to The trench 1,000 m. A perfect dive is 7,000 m.
+- Results show a dive log chart, your answers with the rarest examples, a logbook (streak, played, average, best) and a countdown to the next dive.
+- Past days can be replayed from the archive, and free dive mode gives unlimited random prompts.
+- Typos and small variations are forgiven ("platypuss", "the durian", "pancake" for "pancakes").
 
-## Çalıştırma
+## Running it
 
-Bir statik sunucu yeterli:
+Any static server works:
 
 ```bash
 python3 -m http.server 8000
-# http://localhost:8000
+# open http://localhost:8000
 ```
 
-GitHub Pages, Netlify ya da Vercel'e klasörü olduğu gibi yükleyerek yayınlayabilirsin.
+Deploy by uploading the folder as-is to GitHub Pages, Netlify or Vercel.
 
-## Dosyalar
+## Files
 
-- `index.html`: sayfa iskeleti, okyanus canlıları ve batiskaf çizimleri
-- `styles.css`: tasarım
-- `js/app.js`: ekranlar, süre, derinlik animasyonu, kayıt ve paylaşma
-- `js/game.js`: puanlama, cevap eşleştirme (Türkçe karakter ve küçük yazım hatası toleransı), günlük soru seçimi
-- `js/prompts.js`, `js/prompts2.js`, `js/prompts3.js`: soru bankası ve her sorunun nadirlik katmanlarına göre cevapları
+- `index.html`: page structure, sea creatures and the bathyscaphe drawings
+- `styles.css`: design
+- `js/app.js`: screens, timer, depth animation, storage, sharing
+- `js/game.js`: scoring, answer matching, daily prompt selection
+- `js/prompts.js` to `js/prompts4.js`: the prompt bank, with answers grouped into six rarity tiers

@@ -1,11 +1,11 @@
 (function () {
-  const D = window.Dalis;
+  const D = window.Fathom;
   const $ = (id) => document.getElementById(id);
-  const fmt = (n) => n.toLocaleString('tr-TR');
-  const STORAGE_KEY = 'derin-dalis/v1';
+  const fmt = (n) => n.toLocaleString('en-US');
+  const STORAGE_KEY = 'fathom/v1';
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // ---------- Kayıt ----------
+  // ---------- Storage ----------
   const EMPTY = { streak: 0, best: 0, lastDay: null, history: {} };
   function load() {
     try {
@@ -19,12 +19,12 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
     } catch {
-      /* Kaydedilemezse oyun yine çalışır. */
+      /* The game still works without storage. */
     }
   }
   let stats = load();
 
-  // ---------- Derinlik: su sütunu + cetvel ----------
+  // ---------- Depth: water column + gauge ----------
   function buildGauge() {
     const scale = $('gaugeScale');
     for (let m = 0; m <= D.MAX_DEPTH; m += 500) {
@@ -52,7 +52,7 @@
     if (lastResult && !$('screenResult').hidden) drawChart(lastResult.results);
   });
 
-  // ---------- Deniz karı ----------
+  // ---------- Marine snow ----------
   function startSnow() {
     const c = $('snow');
     const ctx = c.getContext('2d');
@@ -107,22 +107,22 @@
     const day = D.dayNumber();
     const today = stats.history[D.todayKey()];
     $('homeMeta').innerHTML =
-      `<span>Dalış <b>#${day}</b></span>` +
-      `<span>Seri <b>${shownStreak()} gün</b></span>` +
-      `<span>Rekor <b>${fmt(stats.best)} m</b></span>`;
+      `<span>Dive <b>#${day}</b></span>` +
+      `<span>Streak <b>${shownStreak()}</b></span>` +
+      `<span>Best <b>${fmt(stats.best)} m</b></span>`;
 
     const actions = $('homeActions');
     actions.innerHTML = '';
     if (today) {
       const done = document.createElement('div');
       done.className = 'today-done';
-      done.innerHTML = `<p>Bugünkü dalışın</p><strong>${fmt(today.depth)} m</strong><p>${D.zoneForDepth(today.depth)}. Yeni sorular gece yarısı geliyor.</p>`;
+      done.innerHTML = `<p>Today's dive</p><strong>${fmt(today.depth)} m</strong><p>${D.zoneForDepth(today.depth)}. New prompts arrive at midnight.</p>`;
       actions.appendChild(done);
-      actions.appendChild(button('Bugünün sonucunu gör', 'btn-lamp', () => showResult({ ...today, day, mode: 'daily' }, false)));
+      actions.appendChild(button('See today\'s result', 'btn-lamp', () => showResult({ ...today, day, mode: 'daily' }, false)));
     } else {
-      actions.appendChild(button('Bugünün dalışına başla', 'btn-lamp', () => startDive('daily')));
+      actions.appendChild(button('Start today\'s dive', 'btn-lamp', () => startDive('daily')));
     }
-    actions.appendChild(button('Serbest dalış', 'btn-glass', () => startDive('free')));
+    actions.appendChild(button('Free dive', 'btn-glass', () => startDive('free')));
 
     $('tierList').innerHTML = tierRows();
     $('homeCountdown').hidden = !today;
@@ -133,7 +133,7 @@
 
   function tierRows() {
     return D.TIERS.map(
-      (t) => `<li><i style="background:${t.color}"></i><span>${t.name}</span><b>${fmt(t.points * D.METERS_PER_POINT)} m</b></li>`,
+      (t) => `<li><i style="background:${t.color}"></i><span>${t.name} <small>${t.note}</small></span><b>${fmt(t.points * D.METERS_PER_POINT)} m</b></li>`,
     ).join('');
   }
 
@@ -148,12 +148,12 @@
       const li = document.createElement('li');
       const b = document.createElement('button');
       b.className = 'archive-day' + (done !== undefined ? ' done' : '');
-      b.innerHTML = `<b>#${day}</b><span>${date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}</span><em>${done !== undefined ? fmt(done) + ' m' : 'Oyna'}</em>`;
+      b.innerHTML = `<b>#${day}</b><span>${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span><em>${done !== undefined ? fmt(done) + ' m' : 'Play'}</em>`;
       b.addEventListener('click', () => startDive('archive', day));
       li.appendChild(b);
       grid.appendChild(li);
     }
-    if (!grid.children.length) grid.innerHTML = '<li class="small">Henüz geçmiş dalış yok.</li>';
+    if (!grid.children.length) grid.innerHTML = '<li class="small">No past dives yet.</li>';
   }
 
   function untilMidnight() {
@@ -164,7 +164,7 @@
     return `${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
   }
   function updateCountdowns() {
-    const text = `Sonraki dalış <b>${untilMidnight()}</b> sonra`;
+    const text = `Next dive in <b>${untilMidnight()}</b>`;
     if (!$('homeCountdown').hidden) $('homeCountdown').innerHTML = text;
     $('resultCountdown').innerHTML = text;
   }
@@ -253,11 +253,11 @@
     const info = D.tierInfo(v.tier);
     const verdict = $('verdict');
     verdict.style.setProperty('--tier', v.tier < 0 ? '#FF6B5B' : info.color);
-    $('verdictTier').textContent = v.tier < 0 ? (text ? 'Böyle bir şey yok' : 'Süre doldu') : info.name;
+    $('verdictTier').textContent = v.tier < 0 ? (text ? 'That\'s not a thing' : 'Time\'s up') : info.name;
     $('verdictMeters').textContent = `+${fmt(v.meters)} m`;
     const showLabel = v.label && D.normalize(v.label) !== D.normalize(text);
-    $('verdictAnswer').textContent = text ? `“${text}”${showLabel ? ` olarak sayıldı: ${v.label}` : ''}` : 'Cevap yazılmadı.';
-    $('next').textContent = game.index + 1 < game.ids.length ? 'Sonraki soru' : 'Dalışı bitir';
+    $('verdictAnswer').textContent = text ? `“${text}”${showLabel ? `, counted as ${v.label}` : ''}` : 'No answer given.';
+    $('next').textContent = game.index + 1 < game.ids.length ? 'Next prompt' : 'Finish the dive';
     $('answerForm').hidden = true;
     verdict.hidden = false;
     $('next').focus();
@@ -292,25 +292,25 @@
     showResult(result, true);
   }
 
-  // ---------- Sonuç ----------
+  // ---------- Results ----------
   let lastResult = null;
 
   function showResult(result, animate) {
     lastResult = result;
     $('resultLabel').textContent =
-      result.mode === 'free' ? 'Serbest dalış' : result.mode === 'archive' ? `Dalış #${result.day}, arşivden` : `Dalış #${result.day} tamamlandı`;
+      result.mode === 'free' ? 'Free dive' : result.mode === 'archive' ? `Dive #${result.day}, from the archive` : `Dive #${result.day} complete`;
     $('resultZone').textContent = D.zoneForDepth(result.depth);
     $('resultStrip').textContent = result.results.map((r) => D.tierInfo(r.tier).emoji).join(' ');
     $('toast').hidden = true;
     $('log').innerHTML = result.results
       .map((r) => {
         const info = D.tierInfo(r.tier);
-        const status = r.tier < 0 ? (r.answer ? 'böyle bir şey yok' : 'süre doldu') : info.name;
+        const status = r.tier < 0 ? (r.answer ? 'not a thing' : 'time\'s up') : info.name;
         return `<li style="--tier:${info.color}">
           <span class="q">${escapeHtml(D.PROMPTS[r.promptId].q)}</span>
           <span class="m">+${fmt(r.meters)} m</span>
           <span class="a">${escapeHtml(r.answer || '—')}<em>${status}</em></span>
-          <span class="hint">Dipsiz çukurdan örnekler: ${D.rareExamples(r.promptId).join(', ')}</span>
+          <span class="hint">From the trench: ${D.rareExamples(r.promptId).join(', ')}</span>
         </li>`;
       })
       .join('');
@@ -329,15 +329,15 @@
     const avg = played ? Math.round(days.reduce((s, d) => s + d.depth, 0) / played) : 0;
     const best = days.reduce((m, d) => Math.max(m, d.depth), 0);
     const items = [
-      ['Seri', `${shownStreak()} gün`],
-      ['Oynanan', fmt(played)],
-      ['Ortalama', `${fmt(avg)} m`],
-      ['En iyi', `${fmt(best)} m`],
+      ['Streak', `${shownStreak()}`],
+      ['Played', fmt(played)],
+      ['Average', `${fmt(avg)} m`],
+      ['Best', `${fmt(best)} m`],
     ];
     $('logbook').innerHTML = items.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   }
 
-  // Dalış kaydı: her soru bir ip, ucundaki işaret cevabın derinliği.
+  // Dive log: each prompt is a line; the marker at its end is the answer's depth.
   function drawChart(results) {
     const svgEl = $('chart');
     const W = Math.max(280, Math.round(svgEl.parentElement.clientWidth || 560));
@@ -393,10 +393,10 @@
         return;
       }
       await navigator.clipboard.writeText(text);
-      toast('Sonuç panoya kopyalandı.');
+      toast('Result copied.');
     } catch (e) {
       if (e && e.name === 'AbortError') return;
-      toast('Kopyalanamadı. Sonucu elle seçip kopyalayabilirsin.');
+      toast('Couldn\'t copy. Select the result and copy it yourself.');
     }
   }
 
@@ -410,7 +410,7 @@
     return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   }
 
-  // ---------- Bağlantılar ----------
+  // ---------- Wiring ----------
   $('answerForm').addEventListener('submit', (e) => {
     e.preventDefault();
     if ($('answer').value.trim()) submit();

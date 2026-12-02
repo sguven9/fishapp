@@ -1,39 +1,33 @@
 (function () {
-const PROMPTS = window.DALIS_PROMPTS;
+const PROMPTS = window.FATHOM_PROMPTS;
 
 const QUESTIONS_PER_DIVE = 7;
 const SECONDS_PER_QUESTION = 20;
 const METERS_PER_POINT = 10;
 
-// Nadirlik katmanları: 0 = en yaygın, 5 = en nadir.
+// Rarity tiers: 0 = most common, 5 = rarest.
 const TIERS = [
-  { name: 'Sığlık', points: 10, color: '#BFF3EC', emoji: '🫧' },
-  { name: 'Mercan resifi', points: 25, color: '#FF9E80', emoji: '🪸' },
-  { name: 'Açık deniz', points: 40, color: '#4FD1E8', emoji: '🐟' },
-  { name: 'Alacakaranlık', points: 60, color: '#8FA8FF', emoji: '🪼' },
-  { name: 'Gece bölgesi', points: 80, color: '#C08BFF', emoji: '🦑' },
-  { name: 'Dipsiz çukur', points: 100, color: '#FFC94A', emoji: '💎' },
+  { name: 'Shallows', points: 10, color: '#BFF3EC', emoji: '🫧', note: 'Everyone thought of it.' },
+  { name: 'Reef', points: 25, color: '#FF9E80', emoji: '🪸', note: 'A popular pick.' },
+  { name: 'Open water', points: 40, color: '#4FD1E8', emoji: '🐟', note: 'Off the beaten path.' },
+  { name: 'Twilight', points: 60, color: '#8FA8FF', emoji: '🪼', note: 'Few went this way.' },
+  { name: 'Midnight', points: 80, color: '#C08BFF', emoji: '🦑', note: 'Seriously obscure.' },
+  { name: 'The trench', points: 100, color: '#FFC94A', emoji: '💎', note: 'Almost nobody says this.' },
 ];
-const MISS = { name: 'Iska', points: 0, color: '#7E93A6', emoji: '⬛' };
+const MISS = { name: 'Miss', points: 0, color: '#7E93A6', emoji: '⬛' };
 
 const MAX_DEPTH = QUESTIONS_PER_DIVE * TIERS[5].points * METERS_PER_POINT;
 
-// Oyunun ilk günü: Dalış #1.
+// Day one of the game: Dive #1.
 const EPOCH = Date.UTC(2026, 10, 1);
 
 function normalize(text) {
   return text
-    .toLocaleLowerCase('tr')
-    .replace(/ç/g, 'c')
-    .replace(/ğ/g, 'g')
+    .toLowerCase()
     .replace(/ı/g, 'i')
-    .replace(/ö/g, 'o')
-    .replace(/ş/g, 's')
-    .replace(/ü/g, 'u')
-    .replace(/[âà]/g, 'a')
-    .replace(/[îì]/g, 'i')
-    .replace(/[ûù]/g, 'u')
-    .replace(/[éèê]/g, 'e')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/&/g, 'and')
     .replace(/[^a-z0-9]/g, '');
 }
 
@@ -52,7 +46,7 @@ function levenshtein(a, b) {
   return prev[b.length];
 }
 
-// Her soru için {normalize edilmiş yazım -> {tier, label}} tablosu.
+// Per prompt: list of {normalized spelling, tier, label}.
 const indexCache = new Map();
 function answerIndex(promptId) {
   if (indexCache.has(promptId)) return indexCache.get(promptId);
@@ -69,12 +63,18 @@ function answerIndex(promptId) {
   return entries;
 }
 
-// Cevabı değerlendirir: { tier: 0-5 | -1, label, points, meters }.
+// Judges an answer: { tier: 0-5 | -1, label, points, meters }.
 function judge(promptId, input) {
-  const key = normalize(input || '');
+  const raw = (input || '').trim().replace(/^(the|a|an)\s+/i, '');
+  const key = normalize(raw);
   if (!key) return miss();
   const entries = answerIndex(promptId);
-  let hit = entries.find((e) => e.key === key);
+  const variants = [key, key.replace(/^the/, ''), key.replace(/es$/, ''), key.replace(/s$/, ''), key + 's'];
+  let hit = null;
+  for (const v of variants) {
+    hit = entries.find((e) => e.key === v || e.key === 'the' + v);
+    if (hit) break;
+  }
   if (!hit && key.length >= 5) {
     const tolerance = key.length >= 8 ? 2 : 1;
     let best = null;
@@ -93,7 +93,7 @@ function miss() {
   return { tier: -1, label: null, points: 0, meters: 0 };
 }
 
-// Bir sorunun en nadir birkaç cevabı (sonuç ekranında örnek olarak gösterilir).
+// A few of the rarest answers for a prompt (shown on the results screen).
 function rareExamples(promptId, count = 3) {
   const tiers = PROMPTS[promptId].t;
   for (let i = tiers.length - 1; i >= 0; i--) {
@@ -138,7 +138,7 @@ function pick(rand) {
   return ids.slice(0, QUESTIONS_PER_DIVE);
 }
 
-// Günün soruları: aynı gün herkese aynı 7 soru. Bir tur boyunca hiçbir soru tekrar etmez.
+// Today's prompts: everyone gets the same 7. No prompt repeats within a cycle.
 function dailyPromptIds(day = dayNumber()) {
   const perCycle = Math.floor(PROMPTS.length / QUESTIONS_PER_DIVE);
   const cycle = Math.floor((day - 1) / perCycle);
@@ -157,26 +157,26 @@ function dateForDay(day) {
   return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
 }
 
-// Serbest dalış: rastgele 7 soru.
+// Free dive: 7 random prompts.
 function randomPromptIds() {
   return pick(mulberry32(Math.floor(Math.random() * 2 ** 31)));
 }
 
 function zoneForDepth(meters) {
-  if (meters < 200) return 'Güneşli Bölge';
-  if (meters < 1000) return 'Alacakaranlık Bölgesi';
-  if (meters < 4000) return 'Gece Yarısı Bölgesi';
-  if (meters < 6000) return 'Abis Bölgesi';
-  return 'Hadal Çukuru';
+  if (meters < 200) return 'Sunlight zone';
+  if (meters < 1000) return 'Twilight zone';
+  if (meters < 4000) return 'Midnight zone';
+  if (meters < 6000) return 'Abyssal zone';
+  return 'Hadal zone';
 }
 
 function shareText({ day, results, depth, mode }) {
   const squares = results.map((r) => tierInfo(r.tier).emoji).join('');
-  const title = mode === 'free' ? 'Derin Dalış, serbest dalış' : `Derin Dalış #${day}`;
-  return `${title}\n🌊 ${depth.toLocaleString('tr-TR')} m · ${zoneForDepth(depth)}\n${squares}`;
+  const title = mode === 'free' ? 'Fathom, free dive' : `Fathom #${day}`;
+  return `${title}\n🌊 ${depth.toLocaleString('en-US')} m, ${zoneForDepth(depth)}\n${squares}`;
 }
 
-window.Dalis = {
+window.Fathom = {
   PROMPTS, QUESTIONS_PER_DIVE, SECONDS_PER_QUESTION, METERS_PER_POINT, TIERS, MISS, MAX_DEPTH,
   normalize, judge, rareExamples, tierInfo, dayNumber, todayKey, dailyPromptIds, randomPromptIds,
   zoneForDepth, shareText, dateForDay,

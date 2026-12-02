@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Derin Dalış</title>
-  <meta name="description" content="Günlük bilgi oyunu: herkesin aklına gelen cevap seni sığlıkta bırakır, kimsenin düşünmediği cevap dibe indirir." />
+  <title>Fathom</title>
+  <meta name="description" content="A daily trivia dive: the answer everyone thinks of keeps you in the shallows. The one nobody thinks of takes you to the bottom." />
   <meta name="theme-color" content="#2BA9C7" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230B3B5C'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23FFC94A'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Su sütunu: derinlik arttıkça yukarı kayar -->
+  <!-- Water column: scrolls up as depth increases -->
   <div class="sea" aria-hidden="true">
     <div class="sea-column" id="seaColumn">
       <div class="rays"></div>
@@ -28,8 +28,8 @@
     <canvas id="snow"></canvas>
   </div>
 
-  <!-- Derinlik cetveli ve batiskaf -->
-  <aside class="gauge" aria-label="Derinlik göstergesi">
+  <!-- Depth gauge and bathyscaphe -->
+  <aside class="gauge" aria-label="Depth gauge">
     <div class="gauge-scale" id="gaugeScale"></div>
     <div class="sub" id="sub">
       <svg viewBox="0 0 64 40" aria-hidden="true">
@@ -46,42 +46,41 @@
   </aside>
 
   <main class="stage" id="stage">
-    <!-- Başlangıç -->
+    <!-- Home -->
     <section class="screen" id="screenHome">
-      <h1 class="wordmark" aria-label="Derin Dalış">
-        <span>Derin</span>
-        <span>Dalış</span>
+      <h1 class="wordmark" aria-label="Fathom">
+        <span aria-hidden="true">F</span><span aria-hidden="true">a</span><span aria-hidden="true">t</span><span aria-hidden="true">h</span><span aria-hidden="true">o</span><span aria-hidden="true">m</span>
       </h1>
-      <p class="lede">Herkesin aklına gelen cevap seni sığlıkta bırakır. Kimsenin düşünmediği cevap dibe indirir.</p>
+      <p class="lede">The answer everyone thinks of keeps you in the shallows. The one nobody thinks of takes you to the bottom.</p>
 
       <div class="dive-meta" id="homeMeta"></div>
 
       <div class="actions" id="homeActions">
-        <button class="btn btn-lamp" id="startDaily">Bugünün dalışına başla</button>
-        <button class="btn btn-glass" id="startFree">Serbest dalış</button>
+        <button class="btn btn-lamp" id="startDaily">Start today's dive</button>
+        <button class="btn btn-glass" id="startFree">Free dive</button>
       </div>
 
       <p class="countdown" id="homeCountdown" hidden></p>
 
       <details class="rules">
-        <summary>Nasıl oynanır?</summary>
-        <p>Her gün herkese aynı 7 soru gelir. Her biri için 20 saniyen ve tek cevap hakkın var. Doğru cevap ne kadar az bilinirse o kadar derine inersin. Yanlış ya da boş cevap seni olduğun yerde bırakır.</p>
+        <summary>How to play</summary>
+        <p>Everyone gets the same 7 prompts each day. You have 20 seconds and one answer for each. The rarer your correct answer, the deeper you sink. A wrong or empty answer leaves you where you are.</p>
         <ol class="tier-list" id="tierList"></ol>
-        <p class="small">Listede olmayan cevap için ikinci hak yok: “Böyle bir şey yok” der ve o soru 0 metre sayılır. Tam isabet yedi kez en nadir cevabı bulmak demek: 7.000 metre.</p>
+        <p class="small">There are no second tries. An answer that doesn't count gets “That's not a thing” and 0 m. Seven trench answers is a perfect dive: 7,000 m.</p>
       </details>
 
       <details class="archive" id="archive">
-        <summary>Geçmiş dalışlar</summary>
-        <p class="small">Kaçırdığın günlerin sorularını oyna. Arşiv dalışları seriyi etkilemez.</p>
+        <summary>Archive</summary>
+        <p class="small">Play the days you missed. Archive dives don't count toward your streak.</p>
         <ol class="archive-grid" id="archiveGrid"></ol>
       </details>
     </section>
 
-    <!-- Soru -->
+    <!-- Prompt -->
     <section class="screen" id="screenGame" hidden>
       <header class="game-head">
-        <button class="text-btn" id="quit" aria-label="Dalışı bırak">Bırak</button>
-        <ol class="pips" id="pips" aria-label="İlerleme"></ol>
+        <button class="text-btn" id="quit" aria-label="Leave the dive">Leave</button>
+        <ol class="pips" id="pips" aria-label="Progress"></ol>
         <span class="q-count" id="qCount"></span>
       </header>
 
@@ -93,55 +92,56 @@
         </div>
 
         <form class="answer" id="answerForm" autocomplete="off">
-          <label class="sr-only" for="answer">Cevabın</label>
-          <input id="answer" name="answer" type="text" maxlength="40" placeholder="Cevabını yaz" autocapitalize="off" spellcheck="false" />
-          <button class="btn btn-lamp" type="submit" id="dive">Dal</button>
+          <label class="sr-only" for="answer">Your answer</label>
+          <input id="answer" name="answer" type="text" maxlength="40" placeholder="Type your answer" autocapitalize="off" spellcheck="false" />
+          <button class="btn btn-lamp" type="submit" id="dive">Dive</button>
         </form>
 
         <div class="verdict" id="verdict" hidden aria-live="polite">
           <p class="verdict-tier" id="verdictTier"></p>
           <p class="verdict-meters" id="verdictMeters"></p>
           <p class="verdict-answer" id="verdictAnswer"></p>
-          <button class="btn btn-glass" id="next">Devam</button>
+          <button class="btn btn-glass" id="next">Next</button>
         </div>
       </div>
     </section>
 
-    <!-- Sonuç -->
+    <!-- Results -->
     <section class="screen" id="screenResult" hidden>
       <p class="result-label" id="resultLabel"></p>
       <p class="result-depth"><span id="resultDepth">0</span><small> m</small></p>
       <p class="result-zone" id="resultZone"></p>
-      <p class="result-strip" id="resultStrip" aria-label="Cevap katmanları"></p>
+      <p class="result-strip" id="resultStrip" aria-label="Answer tiers"></p>
 
       <figure class="chart">
-        <figcaption>Dalış kaydı <span>Derindeki işaret, nadir cevap</span></figcaption>
-        <svg id="chart" viewBox="0 0 700 330" role="img" aria-label="Her sorudaki derinlik"></svg>
+        <figcaption>Dive log <span>Deeper means rarer</span></figcaption>
+        <svg id="chart" viewBox="0 0 700 330" role="img" aria-label="Depth reached on each prompt"></svg>
       </figure>
 
       <div class="actions actions-row">
-        <button class="btn btn-lamp" id="share">Sonucu paylaş</button>
-        <button class="btn btn-glass" id="again">Serbest dalışa geç</button>
+        <button class="btn btn-lamp" id="share">Share result</button>
+        <button class="btn btn-glass" id="again">Keep diving</button>
       </div>
       <p class="toast" id="toast" role="status" hidden></p>
 
-      <h3 class="log-title">Cevapların</h3>
+      <h3 class="log-title">Your answers</h3>
       <ol class="log" id="log"></ol>
 
-      <h3 class="log-title">Seyir defteri</h3>
+      <h3 class="log-title">Logbook</h3>
       <dl class="logbook" id="logbook"></dl>
       <p class="countdown" id="resultCountdown"></p>
 
-      <h3 class="log-title">Derinlik katmanları</h3>
+      <h3 class="log-title">Depth tiers</h3>
       <ol class="tier-list tier-list-wide" id="tierList2"></ol>
 
-      <button class="btn btn-glass btn-home" id="home">Yüzeye çık</button>
+      <button class="btn btn-glass btn-home" id="home">Back to the surface</button>
     </section>
   </main>
 
   <script src="js/prompts.js"></script>
   <script src="js/prompts2.js"></script>
   <script src="js/prompts3.js"></script>
+  <script src="js/prompts4.js"></script>
   <script src="js/game.js"></script>
   <script src="js/app.js"></script>
 </body>

@@ -33,7 +33,7 @@ button, input { font: inherit; color: inherit; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 :focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
 
-/* ---------- Su sütunu ---------- */
+/* ---------- Water column ---------- */
 .sea { position: fixed; inset: 0; overflow: hidden; z-index: 0; }
 .sea-column {
   position: absolute; left: 0; right: 0; top: 0;
@@ -104,21 +104,21 @@ button, input { font: inherit; color: inherit; }
 }
 .screen { width: 100%; max-width: 560px; display: flex; flex-direction: column; }
 
-/* Başlangıç */
+/* Home */
 #screenHome { justify-content: center; min-height: calc(100svh - 76px); }
 .wordmark {
   margin: 0; line-height: .82; font-weight: 800; letter-spacing: -.045em;
   font-size: clamp(64px, 17vw, 132px);
   font-variation-settings: 'opsz' 96;
 }
-.wordmark span { display: block; }
-.wordmark span:first-child { color: var(--foam); }
-.wordmark span:last-child {
-  color: transparent;
-  -webkit-text-stroke: 2px var(--lamp);
-  padding-left: .55em;
-  transform: translateY(.06em);
-}
+.wordmark { display: flex; align-items: flex-start; padding-bottom: .5em; }
+.wordmark span { display: inline-block; color: var(--foam); }
+/* Each letter sinks a little deeper than the last. */
+.wordmark span:nth-child(2) { transform: translateY(.08em); }
+.wordmark span:nth-child(3) { transform: translateY(.17em); }
+.wordmark span:nth-child(4) { transform: translateY(.27em); color: #9FE3EA; }
+.wordmark span:nth-child(5) { transform: translateY(.38em); color: transparent; -webkit-text-stroke: 2px var(--lamp); }
+.wordmark span:nth-child(6) { transform: translateY(.5em); color: var(--lamp); }
 .lede { margin: 28px 0 0; max-width: 30ch; font-size: clamp(18px, 4.4vw, 21px); color: var(--text); line-height: 1.45; }
 .dive-meta {
   display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 28px 0 0;
@@ -153,10 +153,11 @@ button, input { font: inherit; color: inherit; }
 .rules .small { font-size: 15px; }
 .tier-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; }
 .tier-list li { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 12px; }
+.tier-list small { display: block; color: var(--text-soft); font-size: 14px; line-height: 1.3; }
 .tier-list i { width: 14px; height: 14px; border-radius: 50%; display: block; }
 .tier-list b { color: var(--text); font-variant-numeric: tabular-nums; }
 
-/* Soru ekranı */
+/* Prompt screen */
 .game-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .text-btn { background: none; border: 0; padding: 6px 0; cursor: pointer; color: var(--text-soft); font-weight: 600; }
 .text-btn:hover { color: var(--text); }
@@ -204,7 +205,7 @@ button, input { font: inherit; color: inherit; }
 .verdict-answer { color: var(--text-soft); margin-top: 4px !important; }
 .verdict .btn { margin-top: 18px; width: 100%; }
 
-/* Sonuç */
+/* Results */
 #screenResult { padding-top: 4vh; }
 .result-label { margin: 0; color: var(--text-soft); font-weight: 600; }
 .result-depth { margin: 0; font-weight: 800; letter-spacing: -.05em; line-height: .95; font-size: clamp(76px, 21vw, 140px); color: var(--lamp); font-variant-numeric: tabular-nums; }
@@ -239,7 +240,7 @@ button, input { font: inherit; color: inherit; }
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
 }
 
-/* ---------- Geri sayım, arşiv ---------- */
+/* ---------- Countdown, archive ---------- */
 .countdown { margin: 18px 0 0; color: var(--text-soft); }
 .countdown b { color: var(--foam); font-variant-numeric: tabular-nums; font-weight: 800; }
 
@@ -258,7 +259,7 @@ button, input { font: inherit; color: inherit; }
 .archive-day em { font-style: normal; font-size: 13px; font-weight: 800; color: var(--foam); margin-top: 4px; }
 .archive-day.done em { color: var(--lamp); }
 
-/* ---------- Dalış kaydı grafiği ---------- */
+/* ---------- Dive log chart ---------- */
 .chart { margin: 26px 0 0; }
 .chart figcaption { font-weight: 800; font-size: 20px; letter-spacing: -.02em; margin-bottom: 8px; }
 .chart figcaption span { font-weight: 400; font-size: 14px; color: var(--text-soft); margin-left: 10px; letter-spacing: 0; }
